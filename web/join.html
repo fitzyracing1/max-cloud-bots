@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join Max Cloud Bots</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#0b1020;color:#e7ecf1}
+main{padding:16px;max-width:720px;margin:auto}
+h1{font-size:1.3rem} label{display:block;margin:10px 0 4px;color:#9fb0c0}
+select,input{font-size:1rem;padding:10px;border-radius:8px;border:1px solid #2a3846;background:#141c2e;color:#e7ecf1;width:100%;box-sizing:border-box}
+button{font-size:1.05rem;padding:12px 18px;border-radius:10px;border:0;background:#7c5cff;color:white;margin-top:14px;width:100%}
+.card{background:#141c2e;border:1px solid #2a3846;border-radius:10px;padding:12px;margin-top:12px}
+pre{white-space:pre-wrap;font-size:.82rem} a{color:#6cb6ff} .ok{color:#3fb950}.bad{color:#f85149}
+</style></head><body><main>
+<h1>Join the Max Cloud Bots swarm</h1>
+<p>Zero install: this page turns this phone or browser into a cloud swarm node. It allocates real bot memory in WebAssembly (8 bytes per live cloud bot: state, memory, inbox, role, energy), runs every autonomous tick, exchanges ring borders with the other cloud and device nodes, and verifies every bot. Keep this page open; it asks for a Screen Wake Lock so the phone stays awake while participating.</p>
+<label>Device name</label><input id="name">
+<label>RAM budget for cloud bots</label>
+<select id="budget">
+<option value="auto" selected>Auto-Max (probe safest max RAM)</option>
+<option value="128">128 MiB (16.8M bots)</option>
+<option value="256">256 MiB (33.6M bots)</option>
+<option value="512">512 MiB (67.1M bots)</option>
+<option value="1024">1 GiB (134.2M bots)</option>
+<option value="1850">1.85 GiB (248.3M bots)</option>
+<option value="2048">2 GiB (268.4M bots)</option>
+</select>
+<button id="go">Allocate bots and join</button>
+<div class="card"><div id="state">Not joined.</div><div id="wake"></div><pre id="log"></pre></div>
+<p><a href="/">Back to dashboard</a></p>
+</main>
+<script>
+const ua = navigator.userAgent;
+const guess = /Android/i.test(ua) ? "phone" : (/iPhone|iPad/i.test(ua) ? "ios" : (/Mac/i.test(ua) ? "mac" : (/Windows/i.test(ua) ? "windows" : "browser")));
+name.value = guess + "-browser";
+const logEl = document.getElementById("log");
+const log = (m) => { logEl.textContent = new Date().toLocaleTimeString() + "  " + m + "\n" + logEl.textContent; };
+let wakeLock = null;
+async function keepAwake(){
+  try {
+    if ("wakeLock" in navigator) { wakeLock = await navigator.wakeLock.request("screen"); wake.textContent = "Screen wake lock: on"; wakeLock.addEventListener("release", () => { wake.textContent = "Screen wake lock: released"; }); }
+    else wake.textContent = "Screen Wake Lock API not available in this browser";
+  } catch (e) { wake.textContent = "Screen wake lock failed: " + e.message; }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && go.disabled) keepAwake(); });
+let last = "";
+go.onclick = async () => {
+  go.disabled = true;
+  keepAwake();
+  const sel = budget.value;
+  log(sel === "auto" ? "Auto-Max: probing safest max RAM" : "allocating up to " + sel + " MiB");
+  let w;
+  try { w = new Worker("/bg_worker.js"); } catch (e) { state.innerHTML = "<span class='bad'>Worker failed: " + e + "</span>"; go.disabled = false; return; }
+  w.onerror = (e) => { state.innerHTML = "<span class='bad'>Worker error: " + (e.message || e) + "</span>"; go.disabled = false; };
+  w.onmessage = (ev) => {
+    const o = ev.data || {};
+    if (o.state === "error") { state.innerHTML = "<span class='bad'>Error: " + o.error + "</span>"; log("Error: " + o.error); go.disabled = false; return; }
+    const key = JSON.stringify(o); if (key === last) return; last = key;
+    let txt = "Node " + (o.id ?? "") + ": " + o.state;
+    if (o.bots) txt += " · " + Number(o.bots).toLocaleString() + " live cloud bots";
+    if (o.ram_bytes) txt += " · " + (o.ram_bytes / 1048576).toFixed(1) + " MiB";
+    if (o.errors !== undefined) txt += " · errors " + o.errors;
+    if (o.checksum) txt += " · checksum " + o.checksum;
+    state.innerHTML = "<span class='" + (o.errors ? "bad" : "ok") + "'>" + txt + "</span>";
+    log(txt + (o.probe ? " · probed " + o.probe.probedMiB + " MiB, budget " + o.probe.targetMiB + " MiB" : ""));
+  };
+  w.postMessage({ base: "", name: name.value || "browser", os: guess + "-browser (" + (navigator.platform || "") + ", wasm)", autoMax: sel === "auto", budgetMiB: sel === "auto" ? 0 : Number(sel) });
+};
+</script></body></html>

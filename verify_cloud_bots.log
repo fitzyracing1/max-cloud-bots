@@ -1,0 +1,136 @@
+==================== Max Cloud Bots verification ====================
+Fri Dec 25 15:00:17 EST 2026
+host: Linux 6.12.115+ x86_64, cores: 8, rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       5.5Gi       6.6Gi        40Mi       4.1Gi        10Gi
+Swap:             0B          0B          0B
+
+===== 0. layout =====
+Bot record: state u16 @0 | memory u16 @2 | inbox u16 @4 | role u8 @6 | energy u8 @7 = 8 bytes
+live cloud bots per GiB = 134217728
+roles: scout, analyst, router, guardian, planner, builder, courier, archivist
+decisions: hold, explore, analyze, route, guard, plan, execute, report
+
+===== 1. unit tests =====
+test core::tests::bot_is_8_bytes ... ok
+test core::tests::split_ring_equals_single_ring ... ok
+test core::tests::deterministic_ring_matches_across_thread_counts ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+===== 2. max single-node cloud capacity benchmark (reserve 1.0 GiB) =====
+Max Cloud Bots bench on linux-x86_64 (8 threads)
+physical RAM total 15.63 GiB, available 9.90 GiB, reserve 1.00 GiB, max-frac 0.90
+bytes per bot (struct size) = 8
+safe capacity 1194089984 live cloud bots (scratch for full replay verification accounted: factor 1.000)
+allocated 1194089984 live cloud bots = 9552719872 bytes (9110.18 MiB, 8.897 GiB) in 8.809 s
+RSS before 2.3 MiB, RSS after init 9112.8 MiB, bot RSS 9110.5 MiB => 8.000 RSS bytes/bot
+initialization check: 1194089984 bots verified against deterministic seed, 0 errors (3.386 s)
+tick 1: 6.504 s, 183586032 bots/s, checksum 1294747496018103631, errors 0, checks 2388179968, decision hold, avg energy 162.71, RSS 9112.6 MiB
+tick 2: 6.215 s, 192131583 bots/s, checksum 14919573932067781985, errors 0, checks 2388179968, decision report, avg energy 161.93, RSS 9112.5 MiB
+tick 3: 6.706 s, 178052817 bots/s, checksum 10169801144041252860, errors 0, checks 2388179968, decision plan, avg energy 161.14, RSS 9112.7 MiB
+tick 4: 8.403 s, 142101030 bots/s, checksum 17086945728252269143, errors 0, checks 2388179968, decision plan, avg energy 160.36, RSS 9112.5 MiB
+tick 5: 24.783 s, 48181321 bots/s, checksum 5432304640456784119, errors 0, checks 2388179968, decision plan, avg energy 159.58, RSS 9112.3 MiB
+summary: live_cloud_bots=1194089984 bytes_per_bot=8 bot_ram_bytes=9552719872 rss_after_init_bytes=9555423232 peak_rss_bytes=9555300352 rss_bytes_per_bot=8.000 init_s=8.809 avg_tick_s=10.522 best_tick_s=6.215 ticks_per_s=0.095 bots_per_s=113480862 best_bots_per_s=192131583 total_checks=13134989824 total_errors=0 final_checksum=5432304640456784119 proof_hash=5421446108815790520
+available after run: 0.90 GiB
+
+===== 3. multi-node federated cloud swarm =====
+--- GET /health ---
+{"ok":true,"product":"Max Cloud Bots","live_nodes":4,"live_cloud_bots":58388608,"tick":0,"total_errors":0}
+--- GET /api/status (nodes) ---
+{"product":"Max Cloud Bots","bytes_per_bot":8,"tick":0,"tick_running":false,"live_nodes":4,"live_cloud_bots":58388608,"layout_epoch":0,"directive":"boot","objective_hash":"14785278663292101205","autopilot":false,"autopilot_interval_s":30,"autopilot_ticks":0,"dispatches":0,"total_checks":0,"total_errors":0,"uptime_s":2.5,"nodes":[{"id":0,"name":"railway-cloud-coordinator","kind":"cloud-local","os":"linux-x86_64","bots":20000000,"global_start":0,"ram_bytes":160000000,"rss_bytes":162639872,"alive":true,"local":true,"ticks_done":0,"last_seen_s":2.4,"joined_ms":1798228890449},{"id":1,"name":"cloud-replica-worker-1","kind":"cloud","os":"linux-x86_64","bots":15000000,"global_start":0,"ram_bytes":120000000,"rss_bytes":122580992,"alive":true,"local":false,"ticks_done":0,"last_seen_s":0.5,"joined_ms":1798228892425},{"id":2,"name":"cloud-replica-worker-2","kind":"cloud","os":"linux-x86_64","bots":15000000,"global_start":0,"ram_bytes":120000000,"rss_bytes":122605568,"alive":true,"local":false,"ticks_done":0,"last_seen_s":0.5,"joined_ms":1798228892427},{"id":3,"name":"phone-wasm-browser","kind":"wasm-browser","os":"node-wasm","bots":8388608,"global_start":0,"ram_bytes":67108864,"rss_bytes":67108864,"alive":true,"local":false,"ticks_done":0,"last_seen_s":0.3,"joined_ms":1798228892569}],"last_result":null}
+
+--- POST /api/bots/dispatch {"directive":"route all cloud traffic through the fastest region"} ---
+{"tick":1,"status":"done","trigger":"dispatch","directive":"route all cloud traffic through the fastest region","objective_hash":"2055459798935394447","layout_epoch":1,"nodes_in_ring":4,"live_cloud_bots":58388608,"collective_decision":"guard","decision_totals":{"hold":7301007,"explore":7299191,"analyze":7294403,"route":7300416,"guard":7302037,"plan":7297861,"execute":7295967,"report":7297726},"votes_by_role":{"scout":{"hold":913744,"explore":912346,"analyze":910992,"route":912281,"guard":912444,"plan":913546,"execute":911979,"report":913271},"analyst":{"hold":911671,"explore":912196,"analyze":912362,"route":913248,"guard":912068,"plan":912537,"execute":911818,"report":912925},"router":{"hold":913218,"explore":910586,"analyze":913070,"route":912680,"guard":913348,"plan":911779,"execute":912678,"report":910922},"guardian":{"hold":913554,"explore":912900,"analyze":911222,"route":910933,"guard":913667,"plan":911791,"execute":913268,"report":911655},"planner":{"hold":912852,"explore":913099,"analyze":912293,"route":912616,"guard":912120,"plan":912508,"execute":913260,"report":910542},"builder":{"hold":912061,"explore":912523,"analyze":911453,"route":912746,"guard":913339,"plan":911240,"execute":911410,"report":912941},"courier":{"hold":911985,"explore":912906,"analyze":909863,"route":913378,"guard":911459,"plan":913358,"execute":911435,"report":912048},"archivist":{"hold":911922,"explore":912635,"analyze":913148,"route":912534,"guard":913592,"plan":911102,"execute":910119,"report":913422}},"avg_energy":162.711,"global_checksum":"10508784916704553246","proof_hash":"34319382982721853","errors":0,"checks":116777220,"verified_zero_errors":true,"border_exchanges":4,"borders":[{"from_node":3,"to_node":0,"east_sent":25390,"west_delivered":25390,"match":true},{"from_node":0,"to_node":1,"east_sent":48654,"west_delivered":48654,"match":true},{"from_node":1,"to_node":2,"east_sent":2211,"west_delivered":2211,"match":true},{"from_node":2,"to_node":3,"east_sent":57755,"west_delivered":57755,"match":true}],"elapsed_ms":452.083,"bots_per_sec":129154597,"nodes":[{"id":0,"name":"railway-cloud-coordinator","kind":"cloud-local","os":"linux-x86_64","bots":20000000,"global_start":0,"checksum":"5884776389766710601","errors":0,"checks":40000000,"compute_ms":223.150,"rss_bytes":162836480,"east":48654,"west":25390,"west_from_node":3},{"id":1,"name":"cloud-replica-worker-1","kind":"cloud","os":"linux-x86_64","bots":15000000,"global_start":20000000,"checksum":"13843608194815851804","errors":0,"checks":30000000,"compute_ms":205.933,"rss_bytes":122593280,"east":2211,"west":48654,"west_from_node":0},{"id":2,"name":"cloud-replica-worker-2","kind":"cloud","os":"linux-x86_64","bots":15000000,"global_start":35000000,"checksum":"10183055908555172698","errors":0,"checks":30000000,"compute_ms":219.666,"rss_bytes":122617856,"east":57755,"west":2211,"west_from_node":1},{"id":3,"name":"phone-wasm-browser","kind":"wasm-browser","os":"node-wasm","bots":8388608,"global_start":50000000,"checksum":"17490832570985921375","errors":0,"checks":16777216,"compute_ms":447.984,"rss_bytes":67108864,"east":25390,"west":57755,"west_from_node":2}],"sample_live_bots":[{"id":0,"node":0,"node_name":"railway-cloud-coordinator","local_index":0,"role":"analyst","role_id":1,"state":18404,"memory":51293,"inbox":25390,"energy":120,"last_decision":"analyze","tick":1,"bytes":8},{"id":10000000,"node":0,"node_name":"railway-cloud-coordinator","local_index":10000000,"role":"courier","role_id":6,"state":17786,"memory":33938,"inbox":58294,"energy":135,"last_decision":"analyze","tick":1,"bytes":8},{"id":19999999,"node":0,"node_name":"railway-cloud-coordinator","local_index":19999999,"role":"router","role_id":2,"state":39058,"memory":9099,"inbox":19494,"energy":122,"last_decision":"guard","tick":1,"bytes":8},{"id":20000000,"node":1,"node_name":"cloud-replica-worker-1","local_index":0,"role":"router","role_id":2,"state":27720,"memory":45547,"inbox":48654,"energy":235,"last_decision":"route","tick":1,"bytes":8},{"id":27500000,"node":1,"node_name":"cloud-replica-worker-1","local_index":7500000,"role":"guardian","role_id":3,"state":58098,"memory":62578,"inbox":496,"energy":224,"last_decision":"report","tick":1,"bytes":8},{"id":34999999,"node":1,"node_name":"cloud-replica-worker-1","local_index":14999999,"role":"guardian","role_id":3,"state":64979,"memory":64349,"inbox":40253,"energy":96,"last_decision":"report","tick":1,"bytes":8},{"id":35000000,"node":2,"node_name":"cloud-replica-worker-2","local_index":0,"role":"planner","role_id":4,"state":15867,"memory":59877,"inbox":2211,"energy":149,"last_decision":"explore","tick":1,"bytes":8},{"id":42500000,"node":2,"node_name":"cloud-replica-worker-2","local_index":7500000,"role":"builder","role_id":5,"state":17153,"memory":9524,"inbox":17767,"energy":126,"last_decision":"analyze","tick":1,"bytes":8},{"id":49999999,"node":2,"node_name":"cloud-replica-worker-2","local_index":14999999,"role":"courier","role_id":6,"state":51223,"memory":12004,"inbox":61186,"energy":172,"last_decision":"execute","tick":1,"bytes":8},{"id":50000000,"node":3,"node_name":"phone-wasm-browser","local_index":0,"role":"builder","role_id":5,"state":53862,"memory":13365,"inbox":57755,"energy":212,"last_decision":"execute","tick":1,"bytes":8},{"id":54194304,"node":3,"node_name":"phone-wasm-browser","local_index":4194304,"role":"planner","role_id":4,"state":40600,"memory":57219,"inbox":56272,"energy":174,"last_decision":"guard","tick":1,"bytes":8},{"id":58388607,"node":3,"node_name":"phone-wasm-browser","local_index":8388607,"role":"planner","role_id":4,"state":53848,"memory":7606,"inbox":30717,"energy":159,"last_decision":"execute","tick":1,"bytes":8}]}
+--- layout after dispatch (global spans assigned) ---
+node 0 railway-cloud-coordinator cloud-local bots 20000000 global_start 0
+node 1 cloud-replica-worker-1 cloud bots 15000000 global_start 20000000
+node 2 cloud-replica-worker-2 cloud bots 15000000 global_start 35000000
+node 3 phone-wasm-browser wasm-browser bots 8388608 global_start 50000000
+
+--- GET /api/bots/inspect for individual bots on every node ---
+inspect id=0 -> {"id":0,"node":0,"node_name":"railway-cloud-coordinator","local_index":0,"role":"analyst","role_id":1,"state":18404,"memory":51293,"inbox":25390,"energy":120,"last_decision":"analyze","tick":1,"bytes":8}
+inspect id=10000000 -> {"id":10000000,"node":0,"node_name":"railway-cloud-coordinator","local_index":10000000,"role":"courier","role_id":6,"state":17786,"memory":33938,"inbox":58294,"energy":135,"last_decision":"analyze","tick":1,"bytes":8}
+inspect id=19999999 -> {"id":19999999,"node":0,"node_name":"railway-cloud-coordinator","local_index":19999999,"role":"router","role_id":2,"state":39058,"memory":9099,"inbox":19494,"energy":122,"last_decision":"guard","tick":1,"bytes":8}
+inspect id=20000000 -> {"id":20000000,"node":1,"node_name":"cloud-replica-worker-1","local_index":0,"role":"router","role_id":2,"state":27720,"memory":45547,"inbox":48654,"energy":235,"last_decision":"route","tick":1,"bytes":8}
+inspect id=27500000 -> {"id":27500000,"node":1,"node_name":"cloud-replica-worker-1","local_index":7500000,"role":"guardian","role_id":3,"state":58098,"memory":62578,"inbox":496,"energy":224,"last_decision":"report","tick":1,"bytes":8}
+inspect id=34999999 -> {"id":34999999,"node":1,"node_name":"cloud-replica-worker-1","local_index":14999999,"role":"guardian","role_id":3,"state":64979,"memory":64349,"inbox":40253,"energy":96,"last_decision":"report","tick":1,"bytes":8}
+inspect id=35000000 -> {"id":35000000,"node":2,"node_name":"cloud-replica-worker-2","local_index":0,"role":"planner","role_id":4,"state":15867,"memory":59877,"inbox":2211,"energy":149,"last_decision":"explore","tick":1,"bytes":8}
+inspect id=42500000 -> {"id":42500000,"node":2,"node_name":"cloud-replica-worker-2","local_index":7500000,"role":"builder","role_id":5,"state":17153,"memory":9524,"inbox":17767,"energy":126,"last_decision":"analyze","tick":1,"bytes":8}
+inspect id=49999999 -> {"id":49999999,"node":2,"node_name":"cloud-replica-worker-2","local_index":14999999,"role":"courier","role_id":6,"state":51223,"memory":12004,"inbox":61186,"energy":172,"last_decision":"execute","tick":1,"bytes":8}
+inspect id=50000000 -> {"id":50000000,"node":3,"node_name":"phone-wasm-browser","local_index":0,"role":"builder","role_id":5,"state":53862,"memory":13365,"inbox":57755,"energy":212,"last_decision":"execute","tick":1,"bytes":8}
+inspect id=54194304 -> {"id":54194304,"node":3,"node_name":"phone-wasm-browser","local_index":4194304,"role":"planner","role_id":4,"state":40600,"memory":57219,"inbox":56272,"energy":174,"last_decision":"guard","tick":1,"bytes":8}
+inspect id=58388607 -> {"id":58388607,"node":3,"node_name":"phone-wasm-browser","local_index":8388607,"role":"planner","role_id":4,"state":53848,"memory":7606,"inbox":30717,"energy":159,"last_decision":"execute","tick":1,"bytes":8}
+inspect out-of-range id=58388608 -> {"error":"no live bot with id 58388608","live_cloud_bots":58388608}
+individual inspections matched requested id: 12 / 12
+
+--- POST /api/autopilot {enabled:true, interval_s:2} : autonomous ticks ---
+{"autopilot":true,"interval_s":2,"autopilot_ticks":0,"tick":1}
+{"autopilot":false,"interval_s":2,"autopilot_ticks":3,"tick":4}
+autopilot autonomous ticks completed: 3
+--- last result after autopilot ---
+{"tick":4,"status":"done","trigger":"autopilot","directive":"route all cloud traffic through the fastest region","objective_hash":"2055459798935394447","layout_epoch":1,"nodes_in_ring":4,"live_cloud_bots":58388608,"collective_decision":"route","decision_totals":{"hold":7295656,"explore":7296723,"analyze":7300779,"route":7303771,"guard":7294617,"plan":7296263,"execute":7302225,"report":7298574},"votes_by_role":{"scout":{"hold":911252,"explore":912720,"analyze":913741,"route":914576,"guard":911834,"plan":913205,"execute":913287,"report":909988},"analyst":{"hold":912871,"explore":911885,"analyze":911966,"route":912102,"guard":911280,"plan":913922,"execute":912477,"report":912322},"router":{"hold":911276,"explore":911329,"analyze":911630,"route":913165,"guard":913212,"plan":912070,"execute":913211,"report":912388},"guardian":{"hold":911044,"explore":912616,"analyze":913768,"route":912314,"guard":912280,"plan":910951,"execute":913550,"report":912467},"planner":{"hold":911945,"explore":912725,"analyze":914451,"route":912973,"guard":910092,"plan":911594,"execute":911919,"report":913591},"builder":{"hold":913009,"explore":911864,"analyze":910734,"route":913116,"guard":911481,"plan":912118,"execute":912432,"report":912959},"courier":{"hold":912050,"explore":911017,"analyze":912354,"route":912561,"guard":912982,"plan":911060,"execute":912642,"report":911766},"archivist":{"hold":912209,"explore":912567,"analyze":912135,"route":912964,"guard":911456,"plan":911343,"execute":912707,"report":913093}},"avg_energy":160.358,"global_checksum":"8736298417332349960","proof_hash":"16734911299377107492","errors":0,"checks":116777220,"verified_zero_errors":true,"border_exchanges":4,"borders":[{"from_node":3,"to_node":0,"east_sent":9019,"west_delivered":9019,"match":true},{"from_node":0,"to_node":1,"east_sent":21975,"west_delivered":21975,"match":true},{"from_node":1,"to_node":2,"east_sent":29560,"west_delivered":29560,"match":true},{"from_node":2,"to_node":3,"east_sent":973,"west_delivered":973,"match":true}],"elapsed_ms":322.879,"bots_per_sec":180837518,"nodes":[{"id":0,"name":"railway-cloud-coordinator","kind":"cloud-local","os":"linux-x86_64","bots":20000000,"global_start":0,"checksum":"8032673262188866457","errors":0,"checks":40000000,"compute_ms":202.571,"rss_bytes":163078144,"east":21975,"west":9019,"west_from_node":3},{"id":1,"name":"cloud-replica-worker-1","kind":"cloud","os":"linux-x86_64","bots":15000000,"global_start":20000000,"checksum":"14229465451799363891","errors":0,"checks":30000000,"compute_ms":177.911,"rss_bytes":122605568,"east":29560,"west":21975,"west_from_node":0},{"id":2,"name":"cloud-replica-worker-2","kind":"cloud","os":"linux-x86_64","bots":15000000,"global_start":35000000,"checksum":"3340850582486433382","errors":0,"checks":30000000,"compute_ms":177.399,"rss_bytes":122630144,"east":973,"west":29560,"west_from_node":1},{"id":3,"name":"phone-wasm-browser","kind":"wasm-browser","os":"node-wasm","bots":8388608,"global_start":50000000,"checksum":"1580053194567237846","errors":0,"checks":16777216,"compute_ms":320.098,"rss_bytes":67108864,"east":9019,"west":973,"west_from_node":2}],"sample_live_bots":[{"id":0,"node":0,"node_name":"railway-cloud-coordinator","local_index":0,"role":"analyst","role_id":1,"state":59069,"memory":26497,"inbox":9019,"energy":126,"last_decision":"report","tick":4,"bytes":8},{"id":10000000,"node":0,"node_name":"railway-cloud-coordinator","local_index":10000000,"role":"courier","role_id":6,"state":1061,"memory":23251,"inbox":6344,"energy":140,"last_decision":"hold","tick":4,"bytes":8},{"id":19999999,"node":0,"node_name":"railway-cloud-coordinator","local_index":19999999,"role":"router","role_id":2,"state":982,"memory":25985,"inbox":44068,"energy":113,"last_decision":"hold","tick":4,"bytes":8},{"id":20000000,"node":1,"node_name":"cloud-replica-worker-1","local_index":0,"role":"router","role_id":2,"state":9100,"memory":55822,"inbox":21975,"energy":230,"last_decision":"explore","tick":4,"bytes":8},{"id":27500000,"node":1,"node_name":"cloud-replica-worker-1","local_index":7500000,"role":"guardian","role_id":3,"state":34053,"memory":26808,"inbox":2360,"energy":222,"last_decision":"guard","tick":4,"bytes":8},{"id":34999999,"node":1,"node_name":"cloud-replica-worker-1","local_index":14999999,"role":"guardian","role_id":3,"state":15525,"memory":41236,"inbox":59431,"energy":96,"last_decision":"explore","tick":4,"bytes":8},{"id":35000000,"node":2,"node_name":"cloud-replica-worker-2","local_index":0,"role":"planner","role_id":4,"state":42254,"memory":6891,"inbox":29560,"energy":152,"last_decision":"plan","tick":4,"bytes":8},{"id":42500000,"node":2,"node_name":"cloud-replica-worker-2","local_index":7500000,"role":"builder","role_id":5,"state":59699,"memory":25165,"inbox":3821,"energy":118,"last_decision":"report","tick":4,"bytes":8},{"id":49999999,"node":2,"node_name":"cloud-replica-worker-2","local_index":14999999,"role":"courier","role_id":6,"state":15883,"memory":37528,"inbox":2352,"energy":171,"last_decision":"explore","tick":4,"bytes":8},{"id":50000000,"node":3,"node_name":"phone-wasm-browser","local_index":0,"role":"builder","role_id":5,"state":39422,"memory":1728,"inbox":973,"energy":209,"last_decision":"guard","tick":4,"bytes":8},{"id":54194304,"node":3,"node_name":"phone-wasm-browser","local_index":4194304,"role":"planner","role_id":4,"state":61413,"memory":54103,"inbox":6373,"energy":170,"last_decision":"report","tick":4,"bytes":8},{"id":58388607,"node":3,"node_name":"phone-wasm-browser","local_index":8388607,"role":"planner","role_id":4,"state":7923,"memory":26355,"inbox":55254,"energy":157,"last_decision":"hold","tick":4,"bytes":8}]}
+--- inspect after autonomous ticks (remote worker bot) ---
+{"id":58388607,"node":3,"node_name":"phone-wasm-browser","local_index":8388607,"role":"planner","role_id":4,"state":7923,"memory":26355,"inbox":55254,"energy":157,"last_decision":"hold","tick":4,"bytes":8}
+--- tick history (tick, trigger, nodes, bots, decision, errors, checksum, borders) ---
+tick 1 dispatch nodes 4 bots 58388608 decision guard errors 0 checks 116777220 checksum 10508784916704553246 proof 34319382982721853 border_exchanges 4 all_borders_match True elapsed_ms 452.1
+tick 2 autopilot nodes 4 bots 58388608 decision report errors 0 checks 116777220 checksum 2190469291997754576 proof 10929311071956091932 border_exchanges 4 all_borders_match True elapsed_ms 305.6
+tick 3 autopilot nodes 4 bots 58388608 decision analyze errors 0 checks 116777220 checksum 3469317031264860862 proof 11714071001174077830 border_exchanges 4 all_borders_match True elapsed_ms 308.8
+tick 4 autopilot nodes 4 bots 58388608 decision route errors 0 checks 116777220 checksum 8736298417332349960 proof 16734911299377107492 border_exchanges 4 all_borders_match True elapsed_ms 322.9
+history ticks: 4 multi-node ticks: 4 ticks with errors or border mismatch: 0
+--- GET /health (final) ---
+{"ok":true,"product":"Max Cloud Bots","live_nodes":4,"live_cloud_bots":58388608,"tick":4,"total_errors":0}
+--- pages ---
+/ -> 200 4323 bytes
+/join -> 200 4583 bytes
+/bg_worker.js -> 200 5797 bytes
+/worker.wasm -> 200 19742 bytes
+--- wasm worker log ---
+{"state":"ready","id":3,"bots":8388608,"ram_bytes":67108864,"alloc_ms":54.151875000000004,"budget_mib":64,"probe":null,"engine":"wasm"}
+{"state":"tick 1 done","id":3,"bots":8388608,"tick":1,"errors":0,"checksum":"17490832570985921375","east":25390,"west":57755,"compute_ms":447.984419}
+{"state":"inspected bot 50000000","id":3,"bots":8388608}
+{"state":"inspected bot 54194304","id":3,"bots":8388608}
+{"state":"inspected bot 58388607","id":3,"bots":8388608}
+{"state":"tick 2 done","id":3,"bots":8388608,"tick":2,"errors":0,"checksum":"13981812886817837830","east":53848,"west":51223,"compute_ms":302.6061139999997}
+{"state":"tick 3 done","id":3,"bots":8388608,"tick":3,"errors":0,"checksum":"2408058688261514212","east":46450,"west":26147,"compute_ms":305.8386479999999}
+{"state":"tick 4 done","id":3,"bots":8388608,"tick":4,"errors":0,"checksum":"1580053194567237846","east":9019,"west":973,"compute_ms":320.0975749999998}
+{"state":"inspected bot 58388607","id":3,"bots":8388608}
+--- worker logs ---
+worker cloud-replica-worker-1: 15000000 live cloud bots, 114.4 MiB bot RAM, RSS 116.9 MiB (8.17 bytes RSS/bot), init 0.074 s
+joined coordinator http://127.0.0.1:7820 as node 1
+tick 1 node 1: bots 15000000 east 2211 west 48654 checksum 13843608194815851804 errors 0 checks 30000000 205.9 ms
+tick 2 node 1: bots 15000000 east 64979 west 39058 checksum 15442179496450573280 errors 0 checks 30000000 169.5 ms
+tick 3 node 1: bots 15000000 east 16747 west 36262 checksum 6296966437714399380 errors 0 checks 30000000 189.5 ms
+tick 4 node 1: bots 15000000 east 29560 west 21975 checksum 14229465451799363891 errors 0 checks 30000000 177.9 ms
+worker cloud-replica-worker-2: 15000000 live cloud bots, 114.4 MiB bot RAM, RSS 116.9 MiB (8.17 bytes RSS/bot), init 0.077 s
+joined coordinator http://127.0.0.1:7820 as node 2
+tick 1 node 2: bots 15000000 east 57755 west 2211 checksum 10183055908555172698 errors 0 checks 30000000 219.7 ms
+tick 2 node 2: bots 15000000 east 51223 west 64979 checksum 5913172128138101075 errors 0 checks 30000000 174.8 ms
+tick 3 node 2: bots 15000000 east 26147 west 16747 checksum 7363771665378914061 errors 0 checks 30000000 174.1 ms
+tick 4 node 2: bots 15000000 east 973 west 29560 checksum 3340850582486433382 errors 0 checks 30000000 177.4 ms
+--- coordinator log ---
+local cloud worker: 20000000 live cloud bots, 160000000 bytes bot RAM, RSS 155.1 MiB, init 0.100 s, available before 9.74 GiB, reserve 1 GiB
+Max Cloud Bots coordinator listening on http://0.0.0.0:7820/  (dashboard /, join /join, health /health)
+[1798228892425] node 1 joined: 15000000 bots (cloud-replica-worker-1)
+[1798228892427] node 2 joined: 15000000 bots (cloud-replica-worker-2)
+[1798228892569] node 3 joined: 8388608 bots (phone-wasm-browser)
+[autopilot] {"tick":2,"status":"done","trigger":"autopilot","directive":"route all cloud traffic through the fastest region","objective_hash":"2055459798935394447","layout_
+[autopilot] {"tick":3,"status":"done","trigger":"autopilot","directive":"route all cloud traffic through the fastest region","objective_hash":"2055459798935394447","layout_
+[autopilot] {"tick":4,"status":"done","trigger":"autopilot","directive":"route all cloud traffic through the fastest region","objective_hash":"2055459798935394447","layout_
+--- memory at end of federation test ---
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       6.4Gi       8.4Gi        31Mi       1.2Gi       9.2Gi
+Swap:             0B          0B          0B
+
+===== 4. scale projection (from measured bytes per bot) =====
+measured bytes per live cloud bot: 8 (struct size); 134,217,728 bots per GiB
+target                                            usable GiB       live cloud bots
+this cloud node (box, measured safe capacity)       measured         1,194,089,984
+Windows desktop almeidaec (32 GB)                      25.60         3,435,973,836
+MacBook Air Apple Silicon (16 GB)                      12.00         1,610,612,736
+Z Fold8 Ultra phone browser Wasm (1.85 GB)              1.85           248,302,796
+Railway cloud worker replica (8 GB assumed)             6.80           912,680,550
+Railway cloud cluster, 10 x 8 GB workers               68.00         9,126,805,504
+Railway cloud cluster, 100 x 8 GB workers             680.00        91,268,055,040
+Device rows assume the usable fraction shown (RAM left after the OS and a safety reserve); phone uses the 1.85 GB Wasm allocation observed earlier.
+
+==================== verification finished ====================

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Max Cloud Bots</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#0b1020;color:#e7ecf1}
+main{padding:16px;max-width:1100px;margin:auto}
+h1{margin:0 0 4px} .sub{color:#9fb0c0;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.kpi{background:#141c2e;border:1px solid #2a3846;border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:1.35rem;margin-top:4px}
+button,input{font-size:1rem;padding:10px 14px;border-radius:8px;border:1px solid #2a3846;background:#1d2740;color:#e7ecf1}
+button{background:#7c5cff;border:0;cursor:pointer;margin:4px 4px 4px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px} td,th{border-bottom:1px solid #2a3846;padding:6px;text-align:left}
+pre{white-space:pre-wrap;background:#141c2e;border:1px solid #2a3846;border-radius:10px;padding:10px;font-size:.8rem;max-height:420px;overflow:auto}
+a{color:#6cb6ff} .ok{color:#3fb950}.bad{color:#f85149}
+</style></head><body><main>
+<h1>Max Cloud Bots</h1>
+<div class="sub">Federated cloud bot swarm · 8 bytes per live cloud bot · <a href="/join">Join from a phone or browser</a></div>
+<div class="grid">
+<div class="kpi">Live cloud bots<b id="bots">-</b></div>
+<div class="kpi">Live nodes<b id="nodes">-</b></div>
+<div class="kpi">Tick<b id="tick">-</b></div>
+<div class="kpi">Collective decision<b id="dec">-</b></div>
+<div class="kpi">Errors<b id="err">-</b></div>
+<div class="kpi">Autopilot<b id="ap">-</b></div>
+</div>
+<p>
+<input id="directive" placeholder="directive" value="coordinate the cloud swarm">
+<button id="dispatch">Dispatch directive</button>
+<button id="tickbtn">Run one tick</button>
+<button id="apon">Autopilot ON</button>
+<button id="apoff">Autopilot OFF</button>
+<input id="bid" placeholder="global bot id" value="0" style="width:140px">
+<button id="inspect">Inspect bot</button>
+</p>
+<h3>Nodes</h3><table id="nt"><thead><tr><th>id</th><th>name</th><th>kind</th><th>os</th><th>bots</th><th>global start</th><th>alive</th><th>ticks</th></tr></thead><tbody></tbody></table>
+<h3>Last swarm result</h3><pre id="res">No ticks yet.</pre>
+<h3>Inspect</h3><pre id="insp">-</pre>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+async function refresh(){
+  try {
+    const s = await (await fetch("/api/status", {cache:"no-store"})).json();
+    $("bots").textContent = Number(s.live_cloud_bots).toLocaleString();
+    $("nodes").textContent = s.live_nodes;
+    $("tick").textContent = s.tick + (s.tick_running ? " (running)" : "");
+    $("err").textContent = s.total_errors;
+    $("err").className = s.total_errors ? "bad" : "ok";
+    $("ap").textContent = s.autopilot ? "ON every " + s.autopilot_interval_s + " s" : "OFF";
+    if (s.last_result) { $("dec").textContent = s.last_result.collective_decision; $("res").textContent = JSON.stringify(s.last_result, null, 1); }
+    $("nt").tBodies[0].innerHTML = s.nodes.map(n => "<tr><td>" + n.id + "</td><td>" + n.name + "</td><td>" + n.kind + "</td><td>" + n.os + "</td><td>" + Number(n.bots).toLocaleString() + "</td><td>" + n.global_start + "</td><td>" + n.alive + "</td><td>" + n.ticks_done + "</td></tr>").join("");
+  } catch (e) {}
+}
+$("dispatch").onclick = async () => { $("res").textContent = "dispatching..."; const r = await fetch("/api/bots/dispatch", {method:"POST", body: JSON.stringify({directive: $("directive").value})}); $("res").textContent = JSON.stringify(await r.json(), null, 1); refresh(); };
+$("tickbtn").onclick = async () => { const r = await fetch("/api/tick", {method:"POST"}); $("res").textContent = JSON.stringify(await r.json(), null, 1); refresh(); };
+$("apon").onclick = async () => { await fetch("/api/autopilot", {method:"POST", body: JSON.stringify({enabled:true})}); refresh(); };
+$("apoff").onclick = async () => { await fetch("/api/autopilot", {method:"POST", body: JSON.stringify({enabled:false})}); refresh(); };
+$("inspect").onclick = async () => { const r = await fetch("/api/bots/inspect?id=" + encodeURIComponent($("bid").value)); $("insp").textContent = JSON.stringify(await r.json(), null, 1); };
+refresh(); setInterval(refresh, 2000);
+</script></body></html>
